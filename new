@@ -1,0 +1,415 @@
+import React, { useMemo, useState } from "react";
+
+// ------------------------------------------------------------
+// pathway solutions — E‑Commerce Steuerberater Finder (Landingpage)
+// Single‑file React component with Tailwind CSS styling.
+// ------------------------------------------------------------
+
+const TAGS = [
+  { key: "shopify", label: "Shopify" },
+  { key: "ecommerce", label: "E‑Commerce" },
+  { key: "automation", label: "Automatisierung" },
+  { key: "datev", label: "DATEV" },
+  { key: "ki", label: "KI" },
+  { key: "fba", label: "Amazon FBA" },
+  { key: "international", label: "International" }
+];
+
+const advisors = [
+  {
+    name: "Amicon Partners",
+    url: "https://www.amicon-partners.de/",
+    desc:
+      "Amicon Partners betreut wachstumsstarke Start‑ups und E‑Commerce‑Brands mit digitaler, proaktiver Steuerberatung. Fokus auf skalierbare Prozesse, sauberes Reporting und Automatisierung. Klare Kommunikation, feste Ansprechpartner und smarte Tool‑Integrationen – passend zu deinem Shopify‑Setup.",
+    perks: [
+      "Start‑up & E‑Com Fokus",
+      "Tool‑Integrationen & Automatisierung",
+      "Proaktive Beratung & KPI‑Reporting",
+      "Schnelle, klare Kommunikation"
+    ],
+    tags: ["shopify", "ecommerce", "automation", "datev", "international"],
+    logo: "A"
+  },
+  {
+    name: "alltax",
+    url: "https://www.alltax.com/",
+    desc:
+      "alltax bringt moderne Steuerberatung, Wirtschaftsprüfung und Digital‑Know‑how zusammen. Ideal für E‑Commerce‑Unternehmen, die Automatisierung und transparente Zusammenarbeit suchen. Strukturierte Prozesse, digitale Belegflüsse und Beratung auf Augenhöhe führen dich sicher durch Wachstum und Komplexität.",
+    perks: [
+      "Digitale Prozesse & DMS",
+      "E‑Com Erfahrung & Prüfungsnähe",
+      "Individuelle Setups & Skalierung",
+      "Transparente Zusammenarbeit"
+    ],
+    tags: ["shopify", "ecommerce", "automation", "datev", "international"],
+    logo: "AT"
+  },
+  {
+    name: "mika",
+    url: "https://www.getmika.de/",
+    desc:
+      "mika setzt auf KI‑gestützte Automatisierung: Belege, Fristen und To‑dos werden intelligent organisiert, damit du weniger Buchhaltungsaufwand hast und mehr Fokus fürs Business. Klare Dashboards, schnelle Antworten und eine nahtlose Zusammenarbeit mit deinem Steuerteam machen Finanzen endlich leicht.",
+    perks: [
+      "KI‑Workflows & Automatisierung",
+      "Echtzeit‑Dashboards",
+      "Automatisierte Belegverarbeitung",
+      "Schnelles Onboarding"
+    ],
+    tags: ["shopify", "ecommerce", "automation", "datev", "ki"],
+    logo: "m"
+  },
+  {
+    name: "Mertens • Schabow",
+    url: "https://mertens-schabow.de/",
+    desc:
+      "Mertens • Schabow verbindet klassische Steuerexpertise mit digitaler Exzellenz – perfekt für E‑Commerce, Amazon FBA und komplexe Strukturen. Von FiBu bis Gestaltungsberatung: effizient, vorausschauend und automatisiert. Ideal, wenn du scale‑ready Prozesse und Holding‑Strukturen planst.",
+    perks: [
+      "E‑Com & Marktplätze (FBA)",
+      "Gestaltungsberatung & Holding",
+      "Controlling & BWA",
+      "Automatisierte FiBu‑Prozesse"
+    ],
+    tags: ["shopify", "ecommerce", "automation", "datev", "fba"],
+    logo: "M•S"
+  }
+];
+
+function Chip({ active, children, onClick }: { active?: boolean; children: React.ReactNode; onClick?: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className={[
+        "px-3 py-1 rounded-full text-sm transition",
+        active
+          ? "bg-black text-white shadow"
+          : "bg-white/70 text-gray-800 border border-gray-200 hover:bg-white"
+      ].join(" ")}
+    >
+      {children}
+    </button>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-5 w-5">
+      <path d="M20 7L9 18l-5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ArrowIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-4 w-4">
+      <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function LinkIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-4 w-4">
+      <path d="M10 14a5 5 0 007.07 0l2.83-2.83a5 5 0 10-7.07-7.07L11 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M14 10a5 5 0 00-7.07 0L4.1 12.83a5 5 0 107.07 7.07L13 19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export default function AdvisorFinder() {
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<string[]>([]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return advisors.filter((a) => {
+      const matchesQuery = !q || a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q);
+      const matchesTags = selected.every((t) => a.tags.includes(t));
+      return matchesQuery && matchesTags;
+    });
+  }, [query, selected]);
+
+  const toggleTag = (key: string) => {
+    setSelected((prev) => (prev.includes(key) ? prev.filter((t) => t !== key) : [...prev, key]));
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-zinc-50 to-white text-gray-900">
+      {/* Nav */}
+      <header className="sticky top-0 z-40 backdrop-blur bg-white/70 border-b border-zinc-200">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="h-8 w-8 rounded-xl bg-black text-white grid place-items-center font-semibold">ps</div>
+            <span className="font-semibold tracking-tight">pathway solutions</span>
+          </div>
+          <nav className="hidden md:flex items-center gap-6 text-sm">
+            <a href="#advisors" className="hover:opacity-80">Steuerberater</a>
+            <a href="#how" className="hover:opacity-80">So funktioniert’s</a>
+            <a href="#faq" className="hover:opacity-80">FAQ</a>
+          </nav>
+          <div className="flex items-center gap-2">
+            <a href="#kontakt" className="inline-flex items-center gap-2 rounded-xl px-4 py-2 bg-black text-white text-sm hover:opacity-90">
+              Beratung anfragen <ArrowIcon />
+            </a>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 -z-10 opacity-60" aria-hidden>
+          <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-black/5 blur-3xl" />
+          <div className="absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-zinc-200/60 blur-3xl" />
+        </div>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+          <div className="grid md:grid-cols-2 gap-10 items-center">
+            <div>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-tight">
+                Finde deinen <span className="underline decoration-black/20">E‑Commerce‑Steuerberater</span>
+              </h1>
+              <p className="mt-5 text-lg text-gray-700 max-w-xl">
+                Du suchst eine Kanzlei, die deinen Shopify‑Store betreut und digitale Lösungen unterstützt? Wir
+                vermitteln Steuerberater:innen, die auf Automatisierung und zukunftsfähige Workflows setzen – ideal in
+                Kombination mit pathway solutions.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a href="#advisors" className="inline-flex items-center gap-2 rounded-2xl px-5 py-3 bg-black text-white">
+                  Steuerberater vergleichen <ArrowIcon />
+                </a>
+                <a href="#kontakt" className="inline-flex items-center gap-2 rounded-2xl px-5 py-3 border border-zinc-300">
+                  Erstgespräch anfragen
+                </a>
+              </div>
+              <div className="mt-6 flex flex-wrap items-center gap-2 text-xs text-gray-600">
+                <span className="px-2 py-1 rounded-full bg-white border">Funktioniert mit Shopify</span>
+                <span className="px-2 py-1 rounded-full bg-white border">DATEV Export</span>
+                <span className="px-2 py-1 rounded-full bg-white border">Stripe & PayPal</span>
+                <span className="px-2 py-1 rounded-full bg-white border">Amazon FBA</span>
+              </div>
+            </div>
+            <div className="md:pl-8">
+              <div className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm">
+                <h3 className="text-sm font-medium mb-3">Schnellsuche</h3>
+                <div className="flex items-center gap-2">
+                  <input
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Suche nach Kanzleinamen oder Stichwort (z. B. Shopify, FBA)"
+                    className="w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10"
+                  />
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {TAGS.map((t) => (
+                    <Chip key={t.key} active={selected.includes(t.key)} onClick={() => toggleTag(t.key)}>
+                      {t.label}
+                    </Chip>
+                  ))}
+                </div>
+                <p className="mt-3 text-xs text-gray-500">Filter lassen sich kombinieren. Klicke erneut zum Aufheben.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Why */}
+      <section className="py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              {
+                title: "Passgenaues Matching",
+                text:
+                  "Wir schlagen dir Kanzleien vor, die zu Branche, Tools und Wachstum passen – fokussiert auf Shopify & E‑Commerce."
+              },
+              {
+                title: "Digital & automatisiert",
+                text:
+                  "Gemeinsam mit pathway solutions werden Belege, Zahlungen und Exporte automatisiert – weniger Aufwand, mehr Klarheit."
+              },
+              {
+                title: "Schnelle Umsetzung",
+                text:
+                  "Klarer Ablauf: Bedarf klären, Match erhalten, Kennenlernen, Onboarding. Ohne Papierkram – alles online."
+              }
+            ].map((b) => (
+              <div key={b.title} className="rounded-3xl border border-zinc-200 bg-white p-6">
+                <div className="mb-3 h-10 w-10 grid place-items-center rounded-xl bg-black text-white">
+                  <CheckIcon />
+                </div>
+                <h3 className="text-lg font-semibold">{b.title}</h3>
+                <p className="mt-2 text-sm text-gray-700">{b.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Advisors */}
+      <section id="advisors" className="py-8 md:py-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex items-end justify-between mb-6">
+            <div>
+              <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Ausgewählte Kanzleien</h2>
+              <p className="text-sm text-gray-600">Kuratiert für E‑Commerce & Shopify. Alle Angaben ohne Gewähr.</p>
+            </div>
+            <span className="text-xs text-gray-500">{filtered.length} von {advisors.length} Treffern</span>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filtered.map((a) => (
+              <article key={a.name} className="group rounded-3xl border border-zinc-200 bg-white p-6 hover:shadow-md transition">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-2xl bg-black text-white grid place-items-center font-semibold">{a.logo}</div>
+                  <div>
+                    <h3 className="text-lg font-semibold leading-tight">{a.name}</h3>
+                    <div className="flex flex-wrap gap-1.5 mt-1">
+                      {a.tags.slice(0, 3).map((t) => (
+                        <span key={t} className="text-[10px] px-2 py-0.5 rounded-full bg-zinc-100 border">
+                          {TAGS.find((x) => x.key === t)?.label}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <p className="mt-4 text-sm text-gray-700 line-clamp-5">{a.desc}</p>
+
+                <ul className="mt-4 space-y-2">
+                  {a.perks.map((p) => (
+                    <li key={p} className="flex items-start gap-2 text-sm">
+                      <span className="mt-0.5 text-green-600"><CheckIcon /></span>
+                      <span>{p}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-5 flex items-center gap-2">
+                  <a
+                    href="#kontakt"
+                    className="inline-flex items-center gap-2 rounded-xl px-3 py-2 bg-black text-white text-sm"
+                  >
+                    Erstgespräch anfragen <ArrowIcon />
+                  </a>
+                  <a
+                    href={a.url}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex items-center gap-2 rounded-xl px-3 py-2 border text-sm"
+                  >
+                    Website ansehen <LinkIcon />
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section id="how" className="py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-4 gap-6">
+            {[
+              { step: "1", title: "Bedarf klären", text: "Shop, Tools, Umsatz, Länder, Marktplätze – was brauchst du?" },
+              { step: "2", title: "Matching", text: "Wir schlagen 1‑3 passende Kanzleien aus unserem Netzwerk vor." },
+              { step: "3", title: "Kennenlernen", text: "Kurzer Call mit der Kanzlei. Fragen klären, Angebot erhalten." },
+              { step: "4", title: "Onboarding", text: "Setup & Automatisierung (DATEV, Payments, Shops) gemeinsam starten." }
+            ].map((s) => (
+              <div key={s.step} className="rounded-3xl border border-zinc-200 bg-white p-6">
+                <div className="h-8 w-8 rounded-lg bg-black text-white grid place-items-center text-sm font-semibold">{s.step}</div>
+                <h3 className="mt-3 font-semibold">{s.title}</h3>
+                <p className="mt-1 text-sm text-gray-700">{s.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Contact */}
+      <section id="kontakt" className="py-12 md:py-16 bg-zinc-50 border-y">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <div className="rounded-3xl border border-zinc-200 bg-white p-6 md:p-8">
+            <h2 className="text-2xl font-semibold">Kostenloses Erstgespräch anfragen</h2>
+            <p className="mt-2 text-sm text-gray-700">Wir melden uns mit 1‑3 passenden Kanzleien und koordinieren den Kennenlern‑Call.</p>
+            <form className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs text-gray-600">Dein Name</label>
+                <input className="mt-1 w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10" placeholder="Max Mustermann" />
+              </div>
+              <div>
+                <label className="text-xs text-gray-600">E‑Mail</label>
+                <input type="email" className="mt-1 w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10" placeholder="max@shop.de" />
+              </div>
+              <div className="md:col-span-2">
+                <label className="text-xs text-gray-600">Shop‑URL</label>
+                <input className="mt-1 w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10" placeholder="https://deinshop.myshopify.com" />
+              </div>
+              <div className="md:col-span-2">
+                <label className="text-xs text-gray-600">Kurz dein Bedarf</label>
+                <textarea rows={4} className="mt-1 w-full rounded-xl border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black/10" placeholder="z. B. Shopify, FBA, mehrere Länder, Zahlungsanbieter, gewünschte Tools…" />
+              </div>
+              <div className="md:col-span-2 flex items-center gap-2">
+                <input id="consent" type="checkbox" className="h-4 w-4 rounded border-zinc-300" />
+                <label htmlFor="consent" className="text-xs text-gray-600">Ich bin einverstanden, dass meine Anfrage an passende Kanzleien weitergeleitet wird.</label>
+              </div>
+              <div className="md:col-span-2">
+                <button type="button" className="w-full md:w-auto inline-flex items-center gap-2 rounded-2xl px-5 py-3 bg-black text-white">
+                  Anfrage senden <ArrowIcon />
+                </button>
+              </div>
+              <p className="md:col-span-2 text-xs text-gray-500">
+                Hinweis: Dies ist eine Demo‑Seite. Der Button versendet keine Daten.
+              </p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="py-12 md:py-16">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl md:text-3xl font-semibold tracking-tight">Häufige Fragen</h2>
+          <div className="mt-6 grid gap-4">
+            {[
+              {
+                q: "Ist die Vermittlung wirklich kostenlos?",
+                a: "Ja. Wir schlagen dir passende Kanzleien vor. Entscheiden und beauftragen kannst du anschließend direkt mit der Kanzlei."
+              },
+              {
+                q: "Wie gut passt das zu pathway solutions?",
+                a: "Alle gezeigten Kanzleien unterstützen digitale Workflows (z. B. DATEV‑Export, Payment‑Matching) und eignen sich für die Automatisierung mit pathway solutions."
+              },
+              {
+                q: "Könnt ihr auch internationale Setups abdecken?",
+                a: "Mehrere Kanzleien haben Erfahrung mit grenzüberschreitenden Strukturen, OSS/IOSS und Marktplätzen. Nenn uns dein Setup – wir matchen entsprechend."
+              }
+            ].map((f) => (
+              <details key={f.q} className="group rounded-2xl border border-zinc-200 bg-white p-5 open:shadow-sm">
+                <summary className="cursor-pointer list-none flex items-center justify-between">
+                  <span className="font-medium">{f.q}</span>
+                  <span className="text-gray-400 group-open:rotate-90 transition"><ArrowIcon /></span>
+                </summary>
+                <p className="mt-3 text-sm text-gray-700">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="py-10 border-t">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="h-8 w-8 rounded-xl bg-black text-white grid place-items-center font-semibold">ps</div>
+            <span className="text-sm text-gray-600">© {new Date().getFullYear()} pathway solutions</span>
+          </div>
+          <nav className="text-sm text-gray-600 flex items-center gap-4">
+            <a href="#" className="hover:opacity-80">Impressum</a>
+            <a href="#" className="hover:opacity-80">Datenschutz</a>
+            <a href="#" className="hover:opacity-80">Kontakt</a>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  );
+}
